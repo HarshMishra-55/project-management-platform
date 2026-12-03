@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "default_effect": "deny",
+  "policies": {
+    "project:create": {
+      "description": "Any authenticated user can create a project",
+      "rule": { "predicate": "authenticated" }
+    },
+    "project:view": {
+      "description": "Only project members can view a project",
+      "rule": { "predicate": "is_project_member" }
+    },
+    "project:update": {
+      "description": "Only the project owner can update project details",
+      "rule": { "predicate": "is_project_owner" }
+    },
+    "project:delete": {
+      "description": "Only the project owner can delete a project",
+      "rule": { "predicate": "is_project_owner" }
+    },
+    "project:manage_members": {
+      "description": "Only the project owner can add or remove members",
+      "rule": { "predicate": "is_project_owner" }
+    },
+    "task:create": {
+      "description": "Only project members can create tasks",
+      "rule": { "predicate": "is_project_member" }
+    },
+    "task:view": {
+      "description": "Only project members can view tasks",
+      "rule": { "predicate": "is_project_member" }
+    },
+    "task:update": {
+      "description": "A task can be updated only by its creator or its assignee",
+      "rule": {
+        "all": [
+          { "predicate": "is_project_member" },
+          {
+            "any": [
+              { "predicate": "is_task_creator" },
+              { "predicate": "is_task_assignee" }
+            ]
+          }
+        ]
+      }
+    },
+    "task:delete": {
+      "description": "A task can be deleted only when it is Todo and the requester is the project owner",
+      "rule": {
+        "all": [
+          { "predicate": "task_status_is", "args": { "status": "todo" } },
+          { "predicate": "is_project_owner" }
+        ]
+      }
+    },
+    "task:complete": {
+      "description": "A task can be completed only when it has an assignee and all required information is filled in",
+      "rule": {
+        "all": [
+          { "predicate": "task_has_assignee" },
+          { "predicate": "task_info_complete" }
+        ]
+      }
+    }
+  }
+}
